@@ -1,17 +1,17 @@
 import asyncio
 import iroh
 
-ALPN = b"opensend/0"  # a protocol name both sides must agree on
+ALPN = b"opensend/0" 
 
 
 async def serve(ep):
-    incoming = await ep.accept_next()                 # wait for a connection
-    conn = await (await incoming.accept()).connect()  # finish handshake
-    bi = await conn.accept_bi()                       # a two-way stream
+    incoming = await ep.accept_next()
+    conn = await (await incoming.accept()).connect()
+    bi = await conn.accept_bi()
     msg = bytes(await bi.recv().read_to_end(1024))
     await bi.send().write_all(b"echo: " + msg)
     await bi.send().finish()
-    await asyncio.sleep(1)                            # let the reply flush
+    await asyncio.sleep(1)
 
 
 async def main():
