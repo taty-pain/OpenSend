@@ -50,9 +50,10 @@ async def _handle(incoming, dest: Path, on_progress):
                     on_progress(path.name, done, size)
             await tx.write_all(b"OK")
             await tx.finish()
-    except Exception as e:  
-        if str(e):
-            log.debug("connection ended: %s", e)
+    except Exception as e:
+        if "ApplicationClosed" in str(e) and "error_code: 0" in str(e):
+            return 
+        log.exception("transfer failed")
 
 
 async def run_receiver(dest: Path, config_dir: Path, relay=True,

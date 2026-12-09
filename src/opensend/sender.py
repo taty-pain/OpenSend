@@ -3,11 +3,11 @@ from pathlib import Path
 import iroh
 from .protocol import ALPN, CHUNK, encode_header, init_runtime, preset
 
-async def send_file(ticket:str, files, relay=True, on_progress=lambda n, d, t: None):
+async def send_files(ticket:str, files, relay=True, on_progress=lambda n, d, t: None):
     init_runtime()
     ep = await iroh.Endpoint.bind(iroh.EndpointOptions(preset=preset(relay)))
     addr = iroh.EndpointTicket.from_string(ticket.strip()).endpoint_addr()
-    conn = await ep.connect
+    conn = await ep.connect(addr, ALPN)
     for p in map(Path, files):
         size = p.stat().st_size
         bi = await conn.open_bi()
@@ -21,6 +21,6 @@ async def send_file(ticket:str, files, relay=True, on_progress=lambda n, d, t: N
                 done += len(chunk)
                 on_progress(p.name, done, size)
             await tx.finish()
-            await rx.read_extact(2)
-        conn.close(0, b"done")
-        await ep.close()
+            await rx.read_exact(2)
+    conn.close(0, b"done")
+    await ep.close()
